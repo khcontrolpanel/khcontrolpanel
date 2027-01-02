@@ -1,0 +1,51 @@
+#!/bin/bash
+# info: suspend remote dns server
+# options: HOST
+#
+# example: v-suspend-remote-dns-host hostname.tld
+#
+# This function for suspending remote dns server.
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Argument definition
+host=$1
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+#----------------------------------------------------------#
+#                    Verifications                         #
+#----------------------------------------------------------#
+
+check_args '1' "$#" 'HOST'
+is_format_valid 'host'
+is_system_enabled "$DNS_SYSTEM" 'DNS_SYSTEM'
+is_object_valid "../../../conf/dns-cluster" 'HOST' "$host"
+is_object_unsuspended "../../../conf/dns-cluster" 'HOST' "$host"
+
+# Perform verification if read-only mode is enabled
+check_khcontrolpanel_demo_mode
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+# Unsuspend remote dns server
+update_object_value "../../../conf/dns-cluster" 'HOST' "$host" '$SUSPENDED' 'yes'
+
+#----------------------------------------------------------#
+#                       KhControlPanel                             #
+#----------------------------------------------------------#
+
+# Logging
+log_event "$OK" "$ARGUMENTS"
+
+exit

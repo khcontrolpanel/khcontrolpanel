@@ -1,0 +1,53 @@
+#!/bin/bash
+# info: delete all cgroups
+# options: NONE
+#
+# example: v-delete-sys-cgroups
+#
+# This function disables cgroups
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+#----------------------------------------------------------#
+#                    Verifications                         #
+#----------------------------------------------------------#
+
+# Perform verification if read-only mode is enabled
+check_khcontrolpanel_demo_mode
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+# Revert cgroup for all users
+for user in $("$BIN/v-list-users" list); do
+	user_id=$(id -u "$user")
+	user_slice="user-${user_id}.slice"
+	systemctl revert "$user_slice"
+done
+
+# Reload daemon
+systemctl daemon-reload
+
+# Updating khcontrolpanel.conf value
+$BIN/v-change-sys-config-value "RESOURCES_LIMIT" "no"
+
+#----------------------------------------------------------#
+#                       KhControlPanel                             #
+#----------------------------------------------------------#
+
+# Logging
+$BIN/v-log-action "system" "Info" "Plugins" "System cgroup Enforcement disabled."
+log_event "$OK" "$ARGUMENTS"
+
+exit

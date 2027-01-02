@@ -1,0 +1,59 @@
+#!/bin/bash
+# info: backup system user with all its objects
+# options: USER SNAPSHOT FOLDER
+#
+# example: v-backup-user admin yes
+#
+# This function is used for backing up user with all its domains and databases.
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Argument definition
+user=$1
+snapshot=$2
+folder=$3
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# shellcheck source=/usr/local/khcontrolpanel/func/domain.sh
+source $KHCP/func/domain.sh
+# shellcheck source=/usr/local/khcontrolpanel/func/db.sh
+source $KHCP/func/db.sh
+# shellcheck source=/usr/local/khcontrolpanel/func/backup.sh
+source $KHCP/func/backup.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+#----------------------------------------------------------#
+#                    Verifications                         #
+#----------------------------------------------------------#
+
+check_args '1' "$#" 'USER'
+is_format_valid 'user'
+is_system_enabled "$BACKUP_SYSTEM" 'BACKUP_SYSTEM'
+is_object_valid 'user' 'USER' "$user"
+is_object_unsuspended 'user' 'USER' "$user"
+if [[ ! "$snapshot" =~ ^[a-fA-F0-9]{8,64}$ ]]; then
+	check_result "$E_INVALID" "Invalid snapshot ID format"
+fi
+
+# Perform verification if read-only mode is enabled
+check_khcontrolpanel_demo_mode
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+source_conf "$KHCP/conf/restic.conf"
+
+restic --no-lock --repo "${REPO%/}/$user" --password-file "$USER_DATA/restic.conf" --json ls -- "$snapshot" "$folder"
+
+#----------------------------------------------------------#
+#                       KhControlPanel                             #
+#----------------------------------------------------------#
+
+exit

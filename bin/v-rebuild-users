@@ -1,0 +1,52 @@
+#!/bin/bash
+# info: rebuild system users
+# options: [RESTART]
+#
+# example: v-rebuild-users
+#
+# This function rebuilds user configuration for all users.
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Argument definition
+restart=$1
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# shellcheck source=/usr/local/khcontrolpanel/func/rebuild.sh
+source $KHCP/func/rebuild.sh
+# shellcheck source=/usr/local/khcontrolpanel/func/syshealth.sh
+source $KHCP/func/syshealth.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+#----------------------------------------------------------#
+#                    Verifications                         #
+#----------------------------------------------------------#
+
+is_format_valid 'restart'
+# Perform verification if read-only mode is enabled
+check_khcontrolpanel_demo_mode
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+# Rebuild loop
+for user in $("$BIN/v-list-users" list); do
+	$BIN/v-rebuild-user "$user" "$restart"
+done
+
+#----------------------------------------------------------#
+#                       KhControlPanel                             #
+#----------------------------------------------------------#
+
+# Logging
+log_event "$OK" "$ARGUMENTS"
+
+exit

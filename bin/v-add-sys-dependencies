@@ -1,0 +1,147 @@
+#!/bin/bash
+# Add php dependencies to KhControlPanel
+# options: [MODE]
+#
+# This function install PHPMailer and quoteshellarg as via composer
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+# upgrade config file
+source "$KHCP/install/upgrade/upgrade.conf"
+
+MODE=$1
+user="$ROOT_USER"
+
+PM_INSTALL_DIR="$KHCP/web/inc"
+QUICK_INSTALL_DIR="$KHCP/web/src"
+COMPOSER_BIN="$HOMEDIR/$user/.composer/composer"
+
+#----------------------------------------------------------#
+#                    Verifications                         #
+#----------------------------------------------------------#
+
+# Checking root permissions
+if [ "x$(id -u)" != 'x0' ]; then
+	echo "ERROR: v-add-sys-dependencies can be run executed only by root user"
+	exit 10
+fi
+
+# Ensure that $KHCP (/usr/local/khcontrolpanel/) and other variables are valid.
+if [ -z "$KHCP" ]; then
+	KHCP="/usr/local/khcontrolpanel"
+fi
+
+if [ -z "$HOMEDIR" ] || [ -z "$KHCP_INSTALL_DIR" ]; then
+	echo "ERROR: Environment variables not present, installation aborted."
+	exit 2
+fi
+
+# Ensure that Composer is installed for the user before continuing as it is a dependency of the PHPMailer.
+if [ ! -f "$COMPOSER_BIN" ]; then
+	$BIN/v-add-user-composer "$user"
+	if [ $? -ne 0 ]; then
+		$BIN/v-add-user-notification "$ROOT_USER" 'Composer installation failed!' '<p class="u-text-bold">KhControlPanel will not work without Composer.</p><p>Please try running the installer manually from a shell session:<br><code>v-add-sys-dependencies</code></p><p>If this continues, <a href="https://github.com/khcontrolpanel/khcontrolpanel/issues" target="_blank">open an issue on GitHub</a>.</p>'
+		exit 1
+	fi
+fi
+
+# Perform verification if read-only mode is enabled
+check_khcontrolpanel_demo_mode
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+# Serialize runs, they share vendor.new / vendor.old
+exec 9> /run/khcontrolpanel-sys-dependencies.lock
+check_result $? "Unable to create dependencies lock file"
+flock -w 600 9
+check_result $? "Unable to acquire dependencies lock"
+
+openssl_installed=$(/usr/local/khcontrolpanel/php/bin/php -m | grep openssl)
+
+# Install the dependencies of $1 into $1/vendor.new and only replace $1/vendor
+# once that succeeded, so a failed install (e.g. a network timeout) keeps the
+# previous, working dependencies instead of leaving the panel without them
+install_dependencies() {
+	local dir=$1
+	# Composer below runs as $user via user_exec (setpriv), not as root.
+	# That user must be able to create, delete and rename vendor.new /
+	# vendor inside $dir. On a fresh install $dir is root-owned 770, so
+	# composer failed with "Could not delete .../vendor.new" (VM, Jan 1 2027).
+	# Give the panel admin user ownership of the directory first; the
+	# vendor tree itself is chowned back to root after a successful install.
+	chown "$user:" "$dir"
+	chmod u+w "$dir"
+	rm --recursive --force "$dir/vendor.new"
+	mkdir -p "$dir/vendor.new"
+	chown $user: "$dir/vendor.new"
+
+	cd "$dir" || return 1
+	if [ -z "$openssl_installed" ]; then
+		COMPOSER_HOME="$HOMEDIR/$user/.config/composer" COMPOSER_VENDOR_DIR="$dir/vendor.new" user_exec /usr/bin/php $COMPOSER_BIN --quiet --no-dev --working-dir="$dir" install
+	else
+		COMPOSER_HOME="$HOMEDIR/$user/.config/composer" COMPOSER_VENDOR_DIR="$dir/vendor.new" user_exec $KHCP_PHP $COMPOSER_BIN --quiet --no-dev --working-dir="$dir" install
+	fi
+	if [ $? -ne 0 ] || [ ! -f "$dir/vendor.new/autoload.php" ]; then
+		rm --recursive --force "$dir/vendor.new"
+		return 1
+	fi
+
+	chown root: -R "$dir/vendor.new"
+	rm --recursive --force "$dir/vendor.old"
+	if [ -d "$dir/vendor" ]; then
+		mv "$dir/vendor" "$dir/vendor.old" || return 1
+	fi
+	if ! mv "$dir/vendor.new" "$dir/vendor"; then
+		if [ -d "$dir/vendor.old" ]; then
+			mv "$dir/vendor.old" "$dir/vendor"
+		fi
+		rm --recursive --force "$dir/vendor.new"
+		return 1
+	fi
+	rm --recursive --force "$dir/vendor.old"
+}
+
+# Check if installation was successful, if not abort script and throw error message notification
+if ! install_dependencies "$PM_INSTALL_DIR"; then
+	echo "ERROR: PHPMailer installation failed!"
+	echo "Please report this to our development team:"
+	echo "https://github.com/khcontrolpanel/khcontrolpanel/issues"
+	$BIN/v-add-user-notification "$ROOT_USER" 'KhControlPanel PHP dependencies installation failed!' '<p>Please <a href="https://github.com/khcontrolpanel/khcontrolpanel/issues" target="_blank">open an issue on GitHub</a> to report this to our development team.</p>'
+	if [ -f "$PM_INSTALL_DIR/vendor/autoload.php" ]; then
+		echo "The previously installed PHP dependencies have been kept."
+	else
+		$BIN/v-change-sys-config-value 'USE_SERVER_SMTP' 'n'
+	fi
+	$BIN/v-log-action "system" "Error" "Plugins" "PHP dependencies installation failed"
+	exit 1
+fi
+
+if ! install_dependencies "$QUICK_INSTALL_DIR"; then
+	echo "ERROR: Quick install dependencies installation failed!"
+	echo "Please report this to our development team:"
+	echo "https://github.com/khcontrolpanel/khcontrolpanel/issues"
+	$BIN/v-add-user-notification "$ROOT_USER" 'KhControlPanel Quick Install dependencies installation failed!' '<p>Please <a href="https://github.com/khcontrolpanel/khcontrolpanel/issues" target="_blank">open an issue on GitHub</a> to report this to our development team.</p>'
+	if [ -f "$QUICK_INSTALL_DIR/vendor/autoload.php" ]; then
+		echo "The previously installed Quick Install dependencies have been kept."
+	fi
+	$BIN/v-log-action "system" "Error" "Plugins" "Quick Install dependencies installation failed"
+	exit 1
+fi
+
+#----------------------------------------------------------#
+#                       Logging                            #
+#----------------------------------------------------------#
+
+$BIN/v-log-action "system" "Info" "Plugins" "PHPMailer enabled (Version: $pm_v)."
+log_event "$OK" "$ARGUMENTS"

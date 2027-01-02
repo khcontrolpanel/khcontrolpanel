@@ -1,0 +1,70 @@
+#!/bin/bash
+# info: delete remote dns host
+# options: HOST
+#
+# example: v-delete-remote-dns-host example.org
+#
+# This function for deleting the remote dns host from khcontrolpanel configuration.
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Argument definition
+host=$1
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# shellcheck source=/usr/local/khcontrolpanel/func/remote.sh
+source $KHCP/func/remote.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+#----------------------------------------------------------#
+#                    Verifications                         #
+#----------------------------------------------------------#
+
+check_args '1' "$#" 'HOST'
+is_format_valid 'host'
+is_system_enabled "$DNS_CLUSTER" 'DNS_CLUSTER'
+is_object_valid "../../../conf/dns-cluster" 'HOST' "$host"
+
+# Perform verification if read-only mode is enabled
+check_khcontrolpanel_demo_mode
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+# Deleting remote domains
+$BIN/v-delete-remote-dns-domains "$host" >> /dev/null 2>&1
+
+# Deleting server
+sed -i "/HOST='$host' /d" "$KHCP/conf/dns-cluster.conf"
+
+# Deleting DNS_CLUSTER key
+check_cluster=$(grep HOST $KHCP/conf/dns-cluster.conf | wc -l)
+if [ "$check_cluster" -eq '0' ]; then
+	rm -f "$KHCP/conf/dns-cluster.conf"
+	sed -i "/DNS_CLUSTER=/d" "$KHCP/conf/khcontrolpanel.conf"
+
+	# Delete cron job
+	cmd="v-update-sys-queue dns-cluster"
+	check_cron=$(grep "$cmd" "/var/spool/cron/crontabs/khweb" 2> /dev/null)
+	if [ -n "$check_cron" ]; then
+		sed -i "/v-update-sys-queue dns-cluster/d" "/var/spool/cron/crontabs/khweb"
+	fi
+fi
+
+#----------------------------------------------------------#
+#                       KhControlPanel                             #
+#----------------------------------------------------------#
+
+# Logging
+$BIN/v-log-action "system" "Info" "System" "Removed remote DNS host (Host: $host)."
+log_event "$OK" "$ARGUMENTS"
+
+exit

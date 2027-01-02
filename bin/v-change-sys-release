@@ -1,0 +1,71 @@
+#!/bin/bash
+# info: update web templates
+# options: [RESTART]
+#
+# This function for changing the release branch for the
+# KhControlPanel. This allows the user to switch between
+# stable and pre-release builds which will automatically update
+# based on the appropriate release schedule if auto-update is
+# turned on.
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Argument definition
+branch=$1
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+#----------------------------------------------------------#
+#                    Verifications                         #
+#----------------------------------------------------------#
+
+# Perform verification if read-only mode is enabled
+check_khcontrolpanel_demo_mode
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+if [ -z "$branch" ]; then
+	echo "Error: no release branch specified."
+	echo "Usage: v-change-sys-release branchname"
+	echo ""
+	echo "Release branches:"
+	echo "- release:            the latest stable release"
+	echo "- beta:               beta and release candidate test releases"
+	echo "- main:               work-in-progress code for the next release"
+	echo ""
+	echo "You can also specify another branch name from the"
+	echo "GitHub repository to install the code from that branch."
+	echo ""
+	exit
+else
+	# Check that requested branch exists
+	echo "Checking for existence of $branch branch..."
+	branch_check=$(curl -s --head -w %{http_code} "https://raw.githubusercontent.com/khcontrolpanel/khcontrolpanel/$branch/src/deb/khcontrolpanel/control" -o /dev/null)
+	if [ "$branch_check" -ne "200" ]; then
+		echo "Error: invalid branch name specified."
+		exit 1
+	fi
+
+	# Remove old branch variable
+	sed -i "/RELEASE_BRANCH/d" $KHCP/conf/khcontrolpanel.conf
+
+	# Set new branch variable
+	echo "RELEASE_BRANCH='$branch'" >> $KHCP/conf/khcontrolpanel.conf
+	echo "Updated system to update from Git using branch: $branch"
+fi
+
+#----------------------------------------------------------#
+#                       KhControlPanel                             #
+#----------------------------------------------------------#
+
+$BIN/v-log-action "system" "Info" "System" "Update branch changed (Value: $branch)."
+exit

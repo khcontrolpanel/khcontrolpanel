@@ -1,0 +1,14 @@
+Source: khcp-nginx
+Package: khcp-nginx
+Priority: optional
+Version: 1.30.9
+Section: admin
+Maintainer: KhControlPanel <info@khcontrolpanel.com>
+Homepage: https://www.khcontrolpanel.com
+Architecture: amd64
+Depends: khcontrolpanel
+Description: khcontrolpanel Nginx
+ khcontrolpanel is an open source hosting control panel.
+ khcontrolpanel has a clean and focused interface without the clutter.
+ khcontrolpanel has the latest of very innovative technologies.
+ khcontrolpanel is a fork from VestaCP, special thanks to vestacp.com and Serghey Rodin.

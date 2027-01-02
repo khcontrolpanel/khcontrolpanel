@@ -1,0 +1,40 @@
+#!/bin/bash
+# info: update all khcontrolpanel packages
+# options: NONE
+#
+# example: v-update-sys-khcontrolpanel-all
+#
+# This function of updating all khcontrolpanel packages
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+# Perform verification if read-only mode is enabled
+check_khcontrolpanel_demo_mode
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+# Starting update loop
+for package in khcontrolpanel khcp-nginx khcp-php; do
+	$BIN/v-update-sys-khcontrolpanel "$package"
+done
+if dpkg-query -W -f='${Status}' khcp-web-terminal 2> /dev/null | grep -q "ok installed"; then
+	$BIN/v-update-sys-khcontrolpanel "khcp-web-terminal"
+fi
+
+#----------------------------------------------------------#
+#                       KhControlPanel                             #
+#----------------------------------------------------------#
+
+exit

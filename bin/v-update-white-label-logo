@@ -1,0 +1,67 @@
+#!/bin/bash
+# info: update white label logo's
+# options: [DOWNLOAD]
+#
+# example: v-update-white-label-logo
+#
+# Replace KhControlPanel logos with User created logo's
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Argument definition
+download=${1-no}
+reset=${2-no}
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source "$KHCP/func/main.sh"
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+if [ "$reset" = "yes" ]; then
+	rm -rf "$KHCP/web/images/custom/"
+fi
+
+if [ -f "$KHCP/web/images/custom/logo.svg" ]; then
+	cp -f "$KHCP/web/images/custom/logo.svg" "$KHCP/web/images/logo.svg"
+elif [ ! -f "$KHCP/web/images/custom/logo.svg" ] && [ "$download" = "yes" ]; then
+	download_file "https://raw.githubusercontent.com/khcontrolpanel/khcontrolpanel/release/web/images/logo.svg" "$KHCP/web/images/logo.svg"
+fi
+
+if [ -f "$KHCP/web/images/custom/logo.png" ]; then
+	cp -f "$KHCP/web/images/custom/logo.png" "$KHCP/web/images/logo.png"
+elif [ ! -f "$KHCP/web/images/custom/logo.png" ] && [ "$download" = "yes" ]; then
+	download_file "https://raw.githubusercontent.com/khcontrolpanel/khcontrolpanel/release/web/images/logo.png" "$KHCP/web/images/logo.png"
+fi
+
+if [ -f "$KHCP/web/images/custom/logo-header.svg" ]; then
+	cp -f "$KHCP/web/images/custom/logo-header.svg" "$KHCP/web/images/logo-header.svg"
+elif [ ! -f "$KHCP/web/images/custom/logo-header.svg" ] && [ "$download" = "yes" ]; then
+	download_file "https://raw.githubusercontent.com/khcontrolpanel/khcontrolpanel/release/web/images/logo-header.svg" "$KHCP/web/images/logo-header.svg"
+fi
+
+if [ -f "$KHCP/web/images/custom/favicon.png" ]; then
+	cp -f "$KHCP/web/images/custom/favicon.png" "$KHCP/web/images/favicon.png"
+elif [ ! -f "$KHCP/web/images/custom/favicon.png" ] && [ "$download" = "yes" ]; then
+	download_file "https://raw.githubusercontent.com/khcontrolpanel/khcontrolpanel/release/web/images/favicon.png" "$KHCP/web/images/favicon.png"
+fi
+
+if [ -f "$KHCP/web/images/custom/favicon.ico" ]; then
+	cp -f "$KHCP/web/images/custom/favicon.ico" "$KHCP/web/favicon.ico"
+elif [ ! -f "$KHCP/web/images/custom/favicon.ico" ] && [ "$download" = "yes" ]; then
+	download_file "https://raw.githubusercontent.com/khcontrolpanel/khcontrolpanel/release/web/favicon.ico" "$KHCP/web/favicon.ico"
+fi
+
+#----------------------------------------------------------#
+#                       KhControlPanel                             #
+#----------------------------------------------------------#
+
+exit

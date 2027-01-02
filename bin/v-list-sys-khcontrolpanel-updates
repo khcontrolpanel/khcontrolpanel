@@ -1,0 +1,144 @@
+#!/bin/bash
+# info: list system updates
+# options: [FORMAT]
+#
+# example: v-list-sys-khcontrolpanel-updates
+#
+# This function checks available updates for khcontrolpanel packages.
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Argument definition
+format=${1-shell}
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+fields="\$NAME \$VERSION \$ARCH \$UPDATED \$DESCR \$TIME \$DATE"
+
+# Check details of installed .deb package function
+check_installed_deb() {
+	dpkg_data=$(dpkg-query -s $1)
+	pkg_date=$(stat -c "%Y" /var/lib/dpkg/info/$1.list)
+	ARCH=$(echo "$dpkg_data" | grep Architecture | cut -f 2 -d ' ')
+	VERSION=$(echo "$dpkg_data" | grep ^Version | cut -f 2 -d ' ')
+	DATE=$(date -d @$pkg_date +"%F")
+	TIME=$(date -d @$pkg_date +"%T")
+}
+
+# JSON list function
+json_list() {
+	IFS=$'\n'
+	i=1
+	objects=$(echo -e "$data" | grep NAME | wc -l)
+	echo "{"
+	for str in $(echo -e "$data"); do
+		parse_object_kv_list "$str"
+		echo -n '    "'$NAME'": {
+        "VERSION": "'$VERSION'",
+        "ARCH": "'$ARCH'",
+        "UPDATED": "'$UPDATED'",
+        "DESCR": "'$DESCR'",
+        "TIME": "'$TIME'",
+        "DATE": "'$DATE'"
+    }'
+		if [ "$i" -lt "$objects" ]; then
+			echo ','
+		else
+			echo
+		fi
+		((i++))
+	done
+	echo '}'
+}
+
+# SHELL list function
+shell_list() {
+	IFS=$'\n'
+	echo "PKG   VER   ARCH   UPDT   DATE"
+	echo "---   ---   ----   ----   ----"
+	for str in $(echo -e "$data"); do
+		parse_object_kv_list "$str"
+		echo "$NAME $VERSION $ARCH $UPDATED $DATE"
+	done
+}
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+# Checking official latest version
+khcontrolpanel_v=$(apt-cache policy khcontrolpanel | grep Candidate | cut -d ':' -f 2 | xargs)
+nginx_v=$(apt-cache policy khcp-nginx | grep Candidate | cut -d ':' -f 2 | xargs)
+php_v=$(apt-cache policy khcp-php | grep Candidate | cut -d ':' -f 2 | xargs)
+
+# Checking installed khcontrolpanel version
+check_installed_deb khcontrolpanel
+
+UPDATED='yes'
+if [ -n "$khcontrolpanel_v" ] && [ "$khcontrolpanel_v" \> "$VERSION" ]; then
+	UPDATED='no'
+fi
+
+data="NAME='khcontrolpanel' VERSION='$VERSION' ARCH='$ARCH'"
+data="$data UPDATED='$UPDATED' DESCR='KhControlPanel core package' TIME='$TIME' DATE='$DATE'"
+
+# Checking installed khcp-php version
+check_installed_deb khcp-php
+
+UPDATED='yes'
+if [ -n "$php_v" ] && [ "$php_v" \> "$VERSION" ]; then
+	UPDATED='no'
+fi
+
+data="$data\nNAME='khcp-php' VERSION='$VERSION'"
+data="$data ARCH='$ARCH' UPDATED='$UPDATED' DESCR='KhControlPanel internal php interpreter'"
+data="$data TIME='$TIME' DATE='$DATE'"
+
+# Checking installed khcp-nginx version
+check_installed_deb khcp-nginx
+
+UPDATED='yes'
+if [ -n "$nginx_v" ] && [ "$nginx_v" \> "$VERSION" ]; then
+	UPDATED='no'
+fi
+
+data="$data\nNAME='khcp-nginx' VERSION='$VERSION'"
+data="$data ARCH='$ARCH' UPDATED='$UPDATED' DESCR='KhControlPanel internal web server'"
+data="$data TIME='$TIME' DATE='$DATE'"
+
+# Checking installed khcp-web-terminal version
+if dpkg-query -W -f='${Status}' khcp-web-terminal 2> /dev/null | grep -q "ok installed"; then
+	terminal_v=$(apt-cache policy khcp-web-terminal | grep Candidate | cut -d ':' -f 2 | xargs)
+	check_installed_deb khcp-web-terminal
+
+	UPDATED='yes'
+	if [ -n "$terminal_v" ] && [ "$terminal_v" \> "$VERSION" ]; then
+		UPDATED='no'
+	fi
+
+	data="$data\nNAME='khcp-web-terminal' VERSION='$VERSION'"
+	data="$data ARCH='$ARCH' UPDATED='$UPDATED' DESCR='KhControlPanel web terminal'"
+	data="$data TIME='$TIME' DATE='$DATE'"
+fi
+
+# Listing data
+case $format in
+	json) json_list ;;
+	plain) plain_list ;;
+	csv) csv_list ;;
+	shell) shell_list | column -t ;;
+esac
+
+#----------------------------------------------------------#
+#                       KhControlPanel                             #
+#----------------------------------------------------------#
+
+exit

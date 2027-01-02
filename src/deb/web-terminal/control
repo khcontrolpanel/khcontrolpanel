@@ -1,0 +1,12 @@
+Source: khcp-web-terminal
+Package: khcp-web-terminal
+Priority: optional
+Version: 1.0.6
+Section: admin
+Maintainer: KhControlPanel <info@khcontrolpanel.com>
+Homepage: https://www.khcontrolpanel.com
+Architecture: amd64
+Depends: khcontrolpanel, nodejs (>= 20.0.0)
+Description: KhControlPanel web terminal
+ KhControlPanel is a hosting control panel for the modern web.
+ KhControlPanel has a clean and focused interface without the clutter.

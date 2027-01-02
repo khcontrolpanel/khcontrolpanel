@@ -1,0 +1,5 @@
+#!/bin/sh
+
+# Changes made by KhControlPanel due to https://github.com/khcontrolpanel/khcontrolpanel/issues/3289
+# and https://github.com/khcontrolpanel/khcontrolpanel/issues/5684
+/usr/local/khcontrolpanel/bin/v-update-sys-queue webstats || true

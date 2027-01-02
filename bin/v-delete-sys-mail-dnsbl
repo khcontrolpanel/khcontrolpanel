@@ -1,0 +1,83 @@
+#!/bin/bash
+# info: delete dnsbl entry
+# options: HOST [RESTART]
+#
+# example: v-delete-sys-mail-dnsbl zen.spamhaus.org
+#
+# This function deletes a DNSBL server from Exim.
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Argument definition
+host=$1
+restart=${2:-yes}
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+#----------------------------------------------------------#
+#                    Verifications                         #
+#----------------------------------------------------------#
+
+check_args '1' "$#" 'HOST'
+if [[ ! "$host" =~ ^[a-zA-Z0-9.-]+(!=[0-9.,]+)?$ ]]; then
+	check_result "$E_INVALID" "invalid host format"
+fi
+
+# Perform verification if read-only mode is enabled
+check_khcontrolpanel_demo_mode
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+if [ ! -f "$KHCP/conf/dnsbl.conf" ]; then
+	# Custom file doesn't exist, cannot remove from it directly
+	# To properly support removing from stock list, we copy stock first
+	if [ -f "/etc/exim4/dnsbl.conf" ]; then
+		cp /etc/exim4/dnsbl.conf "$KHCP/conf/dnsbl.conf"
+	fi
+fi
+
+if [ -f "$KHCP/conf/dnsbl.conf" ]; then
+	# Ensure entry exists before trying to remove
+	if ! grep -q -x "$host" "$KHCP/conf/dnsbl.conf"; then
+		check_result "$E_NOTEXIST" "DNSBL $host doesn't exist"
+	fi
+
+	# Remove the entry
+	sed -i "\|^$host$|d" "$KHCP/conf/dnsbl.conf"
+
+	# Check if matches default
+	if cmp -s <(sort "$KHCP/conf/dnsbl.conf") <(sort "$KHCP_INSTALL_DIR/exim/dnsbl.conf"); then
+		rm -f "$KHCP/conf/dnsbl.conf"
+		if [ -f "$KHCP_INSTALL_DIR/exim/dnsbl.conf" ]; then
+			cp -f "$KHCP_INSTALL_DIR/exim/dnsbl.conf" /etc/exim4/dnsbl.conf
+		else
+			# fallback if missing for some reason
+			> /etc/exim4/dnsbl.conf
+		fi
+	else
+		cp -f "$KHCP/conf/dnsbl.conf" /etc/exim4/dnsbl.conf
+	fi
+fi
+
+#----------------------------------------------------------#
+#                       KhControlPanel                             #
+#----------------------------------------------------------#
+
+# Logging
+$BIN/v-log-action "system" "Info" "Mail" "Removed DNSBL host (Host: $host)."
+log_event "$OK" "$ARGUMENTS"
+
+# Restart exim
+$BIN/v-restart-service "$MAIL_SYSTEM" "$restart"
+
+exit

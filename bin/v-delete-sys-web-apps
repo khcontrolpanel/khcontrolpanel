@@ -1,0 +1,50 @@
+#!/bin/bash
+# info: disable web domain applications
+# options: NONE
+#
+# example: v-delete-sys-web-apps
+#
+# This function disables web domain applications on this server for all users:
+# running applications are stopped and can't be added or started. Their
+# settings and files are kept, v-add-sys-web-apps starts them again.
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# shellcheck source=/usr/local/khcontrolpanel/func/app.sh
+source $KHCP/func/app.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+#----------------------------------------------------------#
+#                    Verifications                         #
+#----------------------------------------------------------#
+
+# Perform verification if read-only mode is enabled
+check_khcontrolpanel_demo_mode
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+$BIN/v-change-sys-config-value 'PLUGIN_WEB_APPS' 'false'
+check_result $? "unable to disable web domain applications"
+# shellcheck disable=SC2034 # read by sync_all_apps
+PLUGIN_WEB_APPS='false'
+sync_all_apps
+
+#----------------------------------------------------------#
+#                       KhControlPanel                             #
+#----------------------------------------------------------#
+
+# Logging
+$BIN/v-log-action "system" "Info" "Plugins" "Web domain applications disabled."
+log_event "$OK" "$ARGUMENTS"
+
+exit

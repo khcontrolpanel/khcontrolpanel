@@ -1,0 +1,56 @@
+#!/bin/bash
+# info: add system firewall
+# options: NONE
+#
+# example: v-add-sys-firewall
+#
+# This function enables the system firewall.
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+#----------------------------------------------------------#
+#                    Verifications                         #
+#----------------------------------------------------------#
+
+if [ "$FIREWALL_SYSTEM" = 'iptables' ]; then
+	exit
+fi
+
+# Perform verification if read-only mode is enabled
+check_khcontrolpanel_demo_mode
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+# Adding default ruleset
+if [ -z "$(ls -A $KHCP/data/firewall 2> /dev/null)" ]; then
+	cp -rf $KHCP_COMMON_DIR/firewall $KHCP/data/
+	rm -f $KHCP/data/firewall/ipset/blacklist.sh $KHCP/data/firewall/ipset/blacklist.ipv6.sh
+fi
+
+# Updating FIREWAL_SYSTEM value
+$BIN/v-change-sys-config-value "FIREWALL_SYSTEM" "iptables"
+
+# Updating firewall rules
+$BIN/v-update-firewall
+
+#----------------------------------------------------------#
+#                       KhControlPanel                             #
+#----------------------------------------------------------#
+
+# Logging
+$BIN/v-log-action "system" "Info" "Firewall" "System firewall enabled."
+log_event "$OK" "$ARGUMENTS"
+
+exit

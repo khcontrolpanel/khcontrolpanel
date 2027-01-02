@@ -1,0 +1,81 @@
+#!/bin/bash
+# info: disables support for single sign on PHPMYADMIN
+# options: [mode]
+#
+# example: v-delete-sys-pma-sso
+#
+# Disables support for SSO to phpMyAdmin
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+MODE=$1
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+PMA_INSTALL="/usr/share/phpmyadmin"
+PMA_CONFIG="/etc/phpmyadmin"
+
+#----------------------------------------------------------#
+#                    Verifications                         #
+#----------------------------------------------------------#
+
+# Perform verification if read-only mode is enabled
+check_khcontrolpanel_demo_mode
+
+if [ "x$(id -u)" != 'x0' ]; then
+	echo "Error: Script can be run executed only by root"
+	exit 10
+fi
+
+if [ ! -e "$PMA_INSTALL/khcontrolpanel-sso.php" ]; then
+	echo 'Error:  PMA Single Sign On already disabled'
+	exit 1
+fi
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+# API_KEY is written double-quoted: define("API_KEY", "<key>");
+apikey=$(grep -Po 'define\("API_KEY", "\K[^"]*' /usr/share/phpmyadmin/khcontrolpanel-sso.php)
+
+if [ -n "$apikey" ]; then
+	if [ -z "$(echo "$apikey" | grep ":")" ]; then
+		# Key from before access keys: remove the old API key file
+		rm -f "$KHCP/data/keys/$(basename -- "$apikey")"
+	else
+		$BIN/v-delete-access-key "$(echo "$apikey" | cut -d ":" -f1)"
+	fi
+fi
+
+#remove new files
+rm /usr/share/phpmyadmin/khcontrolpanel-sso.php
+rm /etc/phpmyadmin/khcontrolpanel-sso.inc.php
+
+#revert config
+sed -i -z "s|[[:blank:]]*if (isset(\$cfg\['Servers'\]\[\$i\])) {[[:space:]]*include ('$PMA_CONFIG/khcontrolpanel-sso.inc.php');[[:space:]]*\$i++;[[:space:]]*}|\t\$i++;|" "$PMA_CONFIG/config.inc.php"
+
+# disable key
+$BIN/v-change-sys-config-value 'PHPMYADMIN_KEY' ""
+
+#----------------------------------------------------------#
+#                       KhControlPanel                             #
+#----------------------------------------------------------#
+
+if [ "$MODE" != "quiet" ]; then
+	echo "PMA KhControlPanel-SSO plugin has been successfully removed/disabled"
+fi
+
+# Logging
+$BIN/v-log-action "system" "Info" "Plugins" "phpMyAdmin Single Sign-On (SSO) disabled."
+log_event "$OK" "$ARGUMENTS"
+
+exit

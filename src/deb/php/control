@@ -1,0 +1,14 @@
+Source: khcp-php
+Package: khcp-php
+Priority: optional
+Version: 8.5.14
+Section: admin
+Maintainer: HestaCP <info@khcontrolpanel.com>
+Homepage: https://www.khcontrolpanel.com
+Architecture: amd64
+Depends: khcontrolpanel, unzip@LIB_DEPS@
+Description: khcontrolpanel php-fpm
+ khcontrolpanel is an open source hosting control panel.
+ khcontrolpanel has a clean and focused interface without the clutter.
+ khcontrolpanel has the latest of very innovative technologies.
+ khcontrolpanel is a fork from VestaCP, special thanks to vestacp.com and Serghey Rodin

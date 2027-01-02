@@ -1,0 +1,72 @@
+<?php
+use function Khcontrolpanel\quoteshellarg\quoteshellarg;
+$TAB = "MAIL";
+
+// Main include
+include $_SERVER["DOCUMENT_ROOT"] . "/inc/main.php";
+
+// Data & Render page
+if (empty($_GET["domain"])) {
+	exec(KHCP_CMD . "v-list-mail-domains $user json", $output, $return_var);
+	$data = json_decode(implode("", $output), true);
+	if ($_SESSION["userSortOrder"] == "name") {
+		ksort($data);
+	} else {
+		$data = array_reverse($data, true);
+	}
+	unset($output);
+
+	render_page($user, $TAB, "list_mail");
+} elseif (!empty($_GET["dns"])) {
+	exec(
+		KHCP_CMD . "v-list-mail-domain " . $user . " " . quoteshellarg($_GET["domain"]) . " json",
+		$output,
+		$return_var,
+	);
+	$data = json_decode(implode("", $output), true);
+	$data = array_reverse($data, true);
+	unset($output);
+	exec(KHCP_CMD . "v-list-user-ips " . $user . " json", $output, $return_var);
+	$ips = json_decode(implode("", $output), true);
+	// IPv6 addresses can not be used for A records
+	$ips = array_filter($ips ?? [], fn($ip) => strpos($ip, ":") === false, ARRAY_FILTER_USE_KEY);
+	unset($output);
+	exec(
+		KHCP_CMD .
+			"v-list-mail-domain-dkim-dns " .
+			$user .
+			" " .
+			quoteshellarg($_GET["domain"]) .
+			" json",
+		$output,
+		$return_var,
+	);
+	$dkim = json_decode(implode("", $output), true);
+	$dkim = array_reverse($dkim, true);
+	unset($output);
+
+	render_page($user, $TAB, "list_mail_dns");
+} else {
+	exec(
+		KHCP_CMD .
+			"v-list-mail-accounts " .
+			$user .
+			" " .
+			quoteshellarg($_GET["domain"]) .
+			" json",
+		$output,
+		$return_var,
+	);
+	$data = json_decode(implode("", $output), true);
+	if ($_SESSION["userSortOrder"] == "name") {
+		ksort($data);
+	} else {
+		$data = array_reverse($data, true);
+	}
+	unset($output);
+
+	render_page($user, $TAB, "list_mail_acc");
+}
+
+// Back uri
+$_SESSION["back"] = $_SERVER["REQUEST_URI"];

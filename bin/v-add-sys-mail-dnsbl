@@ -1,0 +1,77 @@
+#!/bin/bash
+# info: add dnsbl entry
+# options: HOST [RESTART]
+#
+# example: v-add-sys-mail-dnsbl zen.spamhaus.org
+#
+# This function adds a new DNSBL server for Exim to check.
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Argument definition
+host=$1
+restart=${2:-yes}
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+#----------------------------------------------------------#
+#                    Verifications                         #
+#----------------------------------------------------------#
+
+check_args '1' "$#" 'HOST'
+if [[ ! "$host" =~ ^[a-zA-Z0-9.-]+(!=[0-9.,]+)?$ ]]; then
+	check_result "$E_INVALID" "invalid host format"
+fi
+
+# Perform verification if read-only mode is enabled
+check_khcontrolpanel_demo_mode
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+# Create custom config if it doesn't exist
+if [ ! -f "$KHCP/conf/dnsbl.conf" ]; then
+	if [ -f "/etc/exim4/dnsbl.conf" ]; then
+		cp /etc/exim4/dnsbl.conf "$KHCP/conf/dnsbl.conf"
+	else
+		touch "$KHCP/conf/dnsbl.conf"
+	fi
+fi
+
+# Check for duplicate
+if grep -q -x "$host" "$KHCP/conf/dnsbl.conf"; then
+	check_result "$E_EXISTS" "DNSBL $host already exists"
+fi
+
+# Append host
+echo "$host" >> "$KHCP/conf/dnsbl.conf"
+
+# Check if it matches default
+if cmp -s <(sort "$KHCP/conf/dnsbl.conf") <(sort "$KHCP_INSTALL_DIR/exim/dnsbl.conf"); then
+	rm -f "$KHCP/conf/dnsbl.conf"
+	cp -f "$KHCP_INSTALL_DIR/exim/dnsbl.conf" /etc/exim4/dnsbl.conf
+else
+	cp -f "$KHCP/conf/dnsbl.conf" /etc/exim4/dnsbl.conf
+fi
+
+#----------------------------------------------------------#
+#                       KhControlPanel                             #
+#----------------------------------------------------------#
+
+# Logging
+$BIN/v-log-action "system" "Info" "Mail" "Added DNSBL host (Host: $host)."
+log_event "$OK" "$ARGUMENTS"
+
+# Restart exim
+$BIN/v-restart-service "$MAIL_SYSTEM" "$restart"
+
+exit

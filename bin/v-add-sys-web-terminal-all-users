@@ -1,0 +1,71 @@
+#!/bin/bash
+# info: enable the built-in web terminal for every user
+# options: NONE
+#
+# example: v-add-sys-web-terminal-all-users
+#
+# This function turns the built-in web terminal on and gives every existing
+# panel user a login shell, so the terminal button appears in the panel for
+# administrators and for all users created by them.
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+#----------------------------------------------------------#
+#                    Verifications                         #
+#----------------------------------------------------------#
+
+# Perform verification if read-only mode is enabled
+check_khcontrolpanel_demo_mode
+
+# Checking root permissions
+if [ "x$(id -u)" != 'x0' ]; then
+	echo "Error: Script can be run executed only by root"
+	exit 10
+fi
+
+if [ ! -f "$KHCP/web-terminal/server.js" ] && [ ! -f "/etc/systemd/system/khcp-web-terminal.service" ]; then
+	echo "Error: the web terminal backend is not installed"
+	echo "Run: $BIN/v-add-sys-web-terminal"
+	exit 3
+fi
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+# Enable the terminal in the panel configuration
+if [ "$WEB_TERMINAL" != "true" ]; then
+	$BIN/v-change-sys-config-value "WEB_TERMINAL" "true"
+fi
+
+# Make sure the websocket backend is running
+systemctl enable khcp-web-terminal > /dev/null 2>&1
+systemctl restart khcp-web-terminal > /dev/null 2>&1
+
+# Give every existing user a real shell so the terminal can start a session
+for user in $($BIN/v-list-users plain | cut -f 1); do
+	shell=$($BIN/v-list-user "$user" json | grep -m1 '"SHELL"' | cut -d '"' -f 4)
+	if [ -z "$shell" ] || [ "$shell" = "nologin" ]; then
+		$BIN/v-change-user-shell "$user" bash
+		echo "Web terminal enabled for user: $user"
+	fi
+done
+
+#----------------------------------------------------------#
+#                       Logging                            #
+#----------------------------------------------------------#
+
+$BIN/v-log-action "system" "Info" "Web Terminal" "Web terminal enabled for all users."
+log_event "$OK" "$ARGUMENTS"
+
+exit

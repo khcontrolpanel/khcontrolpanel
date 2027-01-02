@@ -1,0 +1,62 @@
+#!/bin/bash
+# info: search domain owner
+# options: DOMAIN [TYPE]
+#
+# example: v-search-domain-owner acme.com
+#
+# This function that allows to find user objects.
+
+#----------------------------------------------------------#
+#                Variables & Functions                     #
+#----------------------------------------------------------#
+
+# Argument definition
+domain=$1
+type=${2-any}
+
+# Includes
+# shellcheck source=/etc/khcontrolpanel/khcontrolpanel.conf
+source /etc/khcontrolpanel/khcontrolpanel.conf
+# shellcheck source=/usr/local/khcontrolpanel/func/main.sh
+source $KHCP/func/main.sh
+# load config file
+source_conf "$KHCP/conf/khcontrolpanel.conf"
+
+#----------------------------------------------------------#
+#                    Verifications                         #
+#----------------------------------------------------------#
+
+check_args '1' "$#" 'DOMAIN [TYPE]'
+
+is_format_valid 'domain'
+
+# Perform verification if read-only mode is enabled
+check_khcontrolpanel_demo_mode
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+# Define conf
+case $type in
+	web) conf="$KHCP/data/users/*/web.conf" ;;
+	dns) conf="$KHCP/data/users/*/dns.conf" ;;
+	mail) conf="$KHCP/data/users/*/mail.conf" ;;
+	*) conf="$KHCP/data/users/*/*.conf" ;;
+esac
+
+owner=$(grep -HF "DOMAIN='$domain'" $conf | head -n 1 | cut -f7 -d '/')
+if [ -z "$owner" ]; then
+	exit "$E_NOTEXIST"
+fi
+
+echo "$owner"
+
+#----------------------------------------------------------#
+#                       KhControlPanel                             #
+#----------------------------------------------------------#
+
+# Logging
+#log_event "$OK" "$ARGUMENTS"
+
+exit

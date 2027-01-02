@@ -1,0 +1,16 @@
+[Unit]
+Description=KhControlPanel Web Terminal
+Documentation=https://khcontrolpanel.com/docs/
+After=network.target
+
+[Service]
+User=root
+Group=khcontrolpanel-users
+Environment=NODE_ENV=production
+Environment=KHCP=/usr/local/khcontrolpanel
+ExecStart=/usr/local/khcontrolpanel/web-terminal/server.js
+ExecStop=/bin/kill -s TERM $MAINPID
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

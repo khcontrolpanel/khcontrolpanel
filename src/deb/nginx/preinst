@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# Run triggers only on updates
+if [ ! -e "/usr/local/khcontrolpanel/data/users/admin" ]; then
+	exit
+fi
+
+# Create a new Backup folder
+KHCP_BACKUP="/root/hst_nginx_backups/$(date +%d%m%Y%H%M)"
+mkdir -p KHCP_BACKUP
+
+# Create a backup of the current configuration
+cp -r /usr/local/khcontrolpanel/nginx/conf/nginx.conf $KHCP_BACKUP/nginx.conf
+
+exit
