@@ -30,11 +30,7 @@ if (!empty($_POST["save"])) {
 		fwrite($fp, str_replace("\r\n", "\n", $_POST["v_options"]));
 		fclose($fp);
 		exec(
-			KHCP_CMD .
-				"v-change-sys-service-config " .
-				$new_conf .
-				" postgresql-hba " .
-				$v_restart,
+			KHCP_CMD . "v-change-sys-service-config " . $new_conf . " postgresql-hba " . $v_restart,
 			$output,
 			$return_var,
 		);

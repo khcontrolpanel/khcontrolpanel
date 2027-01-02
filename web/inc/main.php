@@ -137,11 +137,7 @@ if (!defined("NO_AUTH_REQUIRED")) {
 	} elseif ($_SESSION["INACTIVE_SESSION_TIMEOUT"] * 60 + $_SESSION["LAST_ACTIVITY"] < time()) {
 		$v_user = quoteshellarg($_SESSION["user"]);
 		$v_session_id = quoteshellarg($_SESSION["token"]);
-		exec(
-			KHCP_CMD . "v-log-user-logout " . $v_user . " " . $v_session_id,
-			$output,
-			$return_var,
-		);
+		exec(KHCP_CMD . "v-log-user-logout " . $v_user . " " . $v_session_id, $output, $return_var);
 		destroy_sessions();
 		header("Location: /login/");
 		exit();

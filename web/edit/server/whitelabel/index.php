@@ -16,9 +16,7 @@ if (!empty($_POST)) {
 	verify_csrf($_POST);
 	if (!empty($_POST["v_app_name"]) && $_SESSION["APP_NAME"] != $_POST["v_app_name"]) {
 		exec(
-			KHCP_CMD .
-				"v-change-sys-config-value APP_NAME " .
-				quoteshellarg($_POST["v_app_name"]),
+			KHCP_CMD . "v-change-sys-config-value APP_NAME " . quoteshellarg($_POST["v_app_name"]),
 			$output,
 			$return_var,
 		);

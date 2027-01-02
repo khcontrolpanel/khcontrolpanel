@@ -33,18 +33,18 @@ e.g. `1.10.9-1+debian12` or `1.10.9-2+ubuntu24.04~beta1`.
 
 Builds one or more packages for the **current** OS/architecture only.
 
-| Flag                                                          | Effect                                                                                                         |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `--all` / `--khcontrolpanel` / `--nginx` / `--php` / `--web-terminal` | Select which package(s) to build.                                                                              |
-| `--pkgrev <n>`                                                | Revision applied to **all** packages being built in this invocation (default `1`).                             |
+| Flag                                                                  | Effect                                                                                                                 |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `--all` / `--khcontrolpanel` / `--nginx` / `--php` / `--web-terminal` | Select which package(s) to build.                                                                                      |
+| `--pkgrev <n>`                                                        | Revision applied to **all** packages being built in this invocation (default `1`).                                     |
 | `--pkgrev-khcontrolpanel <n>`                                         | Revision for `khcontrolpanel` only, overrides `--pkgrev` for that package.                                             |
-| `--pkgrev-nginx <n>`                                          | Revision for `khcp-nginx` only, overrides `--pkgrev` for that package.                                       |
-| `--pkgrev-php <n>`                                            | Revision for `khcp-php` only, overrides `--pkgrev` for that package.                                         |
-| `--pkgrev-web-terminal <n>`                                   | Revision for `khcp-web-terminal` only, overrides `--pkgrev` for that package.                                |
-| `--release <id>`                                              | Appends `~<id>` to the version, for CI/prerelease builds.                                                      |
-| `--install` / `--noinstall`                                   | Install the built package(s) afterwards or not.                                                                |
-| `--keepbuild`                                                 | Keep downloaded sources/build folders between runs (faster iteration).                                         |
-| `--cross`                                                     | Only applies to `--khcontrolpanel` (the other 3 packages can't cross-build this way); builds for both amd64 and arm64. |
+| `--pkgrev-nginx <n>`                                                  | Revision for `khcp-nginx` only, overrides `--pkgrev` for that package.                                                 |
+| `--pkgrev-php <n>`                                                    | Revision for `khcp-php` only, overrides `--pkgrev` for that package.                                                   |
+| `--pkgrev-web-terminal <n>`                                           | Revision for `khcp-web-terminal` only, overrides `--pkgrev` for that package.                                          |
+| `--release <id>`                                                      | Appends `~<id>` to the version, for CI/prerelease builds.                                                              |
+| `--install` / `--noinstall`                                           | Install the built package(s) afterwards or not.                                                                        |
+| `--keepbuild`                                                         | Keep downloaded sources/build folders between runs (faster iteration).                                                 |
+| `--cross`                                                             | Only applies to `--khcontrolpanel` (the other 3 packages can't cross-build this way); builds for both amd64 and arm64. |
 
 Precedence for the revision of a given package: `--pkgrev-<pkg>` >
 `--pkgrev` > default (`1`).

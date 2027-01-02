@@ -129,11 +129,7 @@ function authenticate_user($user, $password, $twofa = "") {
 
 		// Get user's salt
 		$output = "";
-		exec(
-			KHCP_CMD . "v-get-user-salt " . $v_user . " " . $v_ip . " json",
-			$output,
-			$return_var,
-		);
+		exec(KHCP_CMD . "v-get-user-salt " . $v_user . " " . $v_ip . " json", $output, $return_var);
 		$pam = json_decode(implode("", $output), true);
 		unset($output);
 		if ($return_var > 0) {

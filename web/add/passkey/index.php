@@ -135,9 +135,7 @@ if ($action === "options") {
 		"publicKey" => [
 			"rp" => [
 				"id" => $rp["id"],
-				"name" => !empty($_SESSION["APP_NAME"])
-					? $_SESSION["APP_NAME"]
-					: "KhControlPanel",
+				"name" => !empty($_SESSION["APP_NAME"]) ? $_SESSION["APP_NAME"] : "KhControlPanel",
 			],
 			"user" => [
 				"id" => $user_handle,

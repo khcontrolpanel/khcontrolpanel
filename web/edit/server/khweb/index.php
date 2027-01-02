@@ -24,10 +24,7 @@ if (!empty($_POST["save"])) {
 		}
 		fwrite($fp, $config);
 		exec(
-			KHCP_CMD .
-				"v-change-sys-service-config " .
-				quoteshellarg($new_conf) .
-				" khweb yes",
+			KHCP_CMD . "v-change-sys-service-config " . quoteshellarg($new_conf) . " khweb yes",
 			$output,
 			$return_var,
 		);

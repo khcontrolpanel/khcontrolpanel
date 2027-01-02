@@ -47,7 +47,11 @@ if (!empty($_GET["app"])) {
 					$app,
 				);
 			} else {
-				$installer = new \KhControlPanel\WebApp\AppWizard($app_installer, $v_domain, $khcontrolpanel);
+				$installer = new \KhControlPanel\WebApp\AppWizard(
+					$app_installer,
+					$v_domain,
+					$khcontrolpanel,
+				);
 				$GLOBALS["WebappInstaller"] = $installer;
 			}
 		} catch (Exception $e) {

@@ -29,11 +29,7 @@ unset($output);
 // List dns domain
 if (!empty($_GET["domain"]) && empty($_GET["record_id"])) {
 	$v_domain = quoteshellarg($_GET["domain"]);
-	exec(
-		KHCP_CMD . "v-list-dns-domain " . $user . " " . $v_domain . " json",
-		$output,
-		$return_var,
-	);
+	exec(KHCP_CMD . "v-list-dns-domain " . $user . " " . $v_domain . " json", $output, $return_var);
 	check_return_code_redirect($return_var, $output, "/list/dns/");
 	$data = json_decode(implode("", $output), true);
 	unset($output);
@@ -109,14 +105,7 @@ if (
 	if ($v_ip != $_POST["v_ip"] && empty($_SESSION["error_msg"])) {
 		$v_ip = quoteshellarg($_POST["v_ip"]);
 		exec(
-			KHCP_CMD .
-				"v-change-dns-domain-ip " .
-				$user .
-				" " .
-				$v_domain .
-				" " .
-				$v_ip .
-				" 'no'",
+			KHCP_CMD . "v-change-dns-domain-ip " . $user . " " . $v_domain . " " . $v_ip . " 'no'",
 			$output,
 			$return_var,
 		);

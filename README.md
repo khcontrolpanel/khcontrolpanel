@@ -14,16 +14,16 @@ file manager, statistics and the API.
 
 On top of that, this build ships:
 
-| Area | Change |
-| --- | --- |
-| Branding | Panel name, footer, login page, page titles, favicon and logo replaced with KhControlPanel |
-| Branding | New logo set (`logo.svg`, `logo-header.svg`, `logo-mark.svg`, `logo.png`) and a new favicon |
-| Branding | Login and panel background images wired into all four themes (default, dark, flat, vestia) |
-| Terminal | The built-in web terminal is **enabled by default** at install time |
-| Terminal | Users created by the administrator now get a real shell, so the terminal works for them, not only for admin |
-| Terminal | New helper script `v-add-sys-web-terminal-all-users` enables the terminal for every existing account |
+| Area       | Change                                                                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Branding   | Panel name, footer, login page, page titles, favicon and logo replaced with KhControlPanel                                               |
+| Branding   | New logo set (`logo.svg`, `logo-header.svg`, `logo-mark.svg`, `logo.png`) and a new favicon                                              |
+| Branding   | Login and panel background images wired into all four themes (default, dark, flat, vestia)                                               |
+| Terminal   | The built-in web terminal is **enabled by default** at install time                                                                      |
+| Terminal   | Users created by the administrator now get a real shell, so the terminal works for them, not only for admin                              |
+| Terminal   | New helper script `v-add-sys-web-terminal-all-users` enables the terminal for every existing account                                     |
 | phpMyAdmin | Single sign-on is **enabled by default**, so every user opens phpMyAdmin from the DB page already signed in with their own database user |
-| phpMyAdmin | The phpMyAdmin button is available on the DB page for every user with a MySQL database |
+| phpMyAdmin | The phpMyAdmin button is available on the DB page for every user with a MySQL database                                                   |
 
 ## Requirements
 
@@ -41,8 +41,8 @@ Use `bash hst-install-debian.sh --help` (or `hst-install-ubuntu.sh`) to see ever
 Useful ones for this build:
 
 ```bash
---web-terminal yes   # default is now yes
---api yes            # required for phpMyAdmin single sign-on
+--web-terminal yes # default is now yes
+--api yes          # required for phpMyAdmin single sign-on
 ```
 
 The installer prints the panel URL and the admin credentials at the end.
@@ -63,14 +63,14 @@ How access works:
 On an existing installation, run once as root:
 
 ```bash
-/usr/local/khcontrolpanel/bin/v-add-sys-web-terminal            # install/start the backend
-/usr/local/khcontrolpanel/bin/v-add-sys-web-terminal-all-users  # turn it on for every user
+/usr/local/khcontrolpanel/bin/v-add-sys-web-terminal           # install/start the backend
+/usr/local/khcontrolpanel/bin/v-add-sys-web-terminal-all-users # turn it on for every user
 ```
 
 To take terminal access away from a single user:
 
 ```bash
-/usr/local/khcontrolpanel/bin/v-change-user-shell <user> nologin
+/usr/local/khcontrolpanel/bin/v-change-user-shell < user > nologin
 ```
 
 ## phpMyAdmin for every user
@@ -81,7 +81,7 @@ installs `khcontrolpanel-sso.php` next to phpMyAdmin. From then on:
 - Every user with a MySQL database sees a **phpMyAdmin** button on the DB page.
 - The link carries a signed, time-limited token (HMAC-SHA256, IP bound), so the user
   is logged into phpMyAdmin as their own database user without typing a password.
-- Optional hardening: enable *Restrict phpMyAdmin to KhControlPanel login* in
+- Optional hardening: enable _Restrict phpMyAdmin to KhControlPanel login_ in
   **Server settings → phpMyAdmin** to block phpMyAdmin's own login form.
 
 On an existing installation: `v-add-sys-pma-sso` (requires the API to be enabled).

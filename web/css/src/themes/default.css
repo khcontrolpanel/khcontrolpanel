@@ -2741,8 +2741,7 @@
 
 body {
 	background-image:
-		linear-gradient(rgb(255 255 255 / 72%), rgb(250 251 255 / 72%)),
-		url("/images/bg-panel.jpg");
+		linear-gradient(rgb(255 255 255 / 72%), rgb(250 251 255 / 72%)), url("/images/bg-panel.jpg");
 	background-size: cover;
 	background-position: center center;
 	background-attachment: fixed;

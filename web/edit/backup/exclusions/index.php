@@ -111,11 +111,7 @@ if (!empty($_POST["save"]) && $read_only !== true) {
 	unset($mktemp_output);
 
 	// Save changes
-	exec(
-		KHCP_CMD . "v-update-user-backup-exclusions " . $user . " " . $tmp,
-		$output,
-		$return_var,
-	);
+	exec(KHCP_CMD . "v-update-user-backup-exclusions " . $user . " " . $tmp, $output, $return_var);
 	check_return_code($return_var, $output);
 	unset($output);
 

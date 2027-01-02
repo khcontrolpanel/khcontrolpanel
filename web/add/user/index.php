@@ -108,11 +108,7 @@ if (!empty($_POST["ok"]) && $read_only !== true) {
 	// Set Role
 	if (empty($_SESSION["error_msg"])) {
 		$v_role = quoteshellarg($_POST["v_role"]);
-		exec(
-			KHCP_CMD . "v-change-user-role " . $v_username . " " . $v_role,
-			$output,
-			$return_var,
-		);
+		exec(KHCP_CMD . "v-change-user-role " . $v_username . " " . $v_role, $output, $return_var);
 		check_return_code($return_var, $output);
 		unset($output);
 	}

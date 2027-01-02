@@ -22,7 +22,11 @@ module.exports = {
 		},
 		// KhControlPanel CLI
 		{
-			files: ['bin/v-*', 'src/deb/*/{postinst,preinst,khcontrolpanel,postrm}', 'install/common/api/*'],
+			files: [
+				'bin/v-*',
+				'src/deb/*/{postinst,preinst,khcontrolpanel,postrm}',
+				'install/common/api/*',
+			],
 			options: {
 				parser: 'sh',
 			},

@@ -24,11 +24,7 @@ if (!empty($_SESSION["look"])) {
 		unset($_SESSION["userTheme"]);
 		$v_user = quoteshellarg($_SESSION["user"]);
 		$v_session_id = quoteshellarg($_SESSION["token"]);
-		exec(
-			KHCP_CMD . "v-log-user-logout " . $v_user . " " . $v_session_id,
-			$output,
-			$return_var,
-		);
+		exec(KHCP_CMD . "v-log-user-logout " . $v_user . " " . $v_session_id, $output, $return_var);
 	}
 
 	unset($_SESSION);

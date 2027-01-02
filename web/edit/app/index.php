@@ -150,12 +150,7 @@ $v_port = $app["PORT"] ?? "";
 // Environment variables
 if (!isset($v_env)) {
 	exec(
-		KHCP_CMD .
-			"v-list-web-domain-app-env " .
-			$user .
-			" " .
-			quoteshellarg($v_domain) .
-			" plain",
+		KHCP_CMD . "v-list-web-domain-app-env " . $user . " " . quoteshellarg($v_domain) . " plain",
 		$output,
 		$return_var,
 	);

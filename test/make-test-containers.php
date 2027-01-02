@@ -256,7 +256,9 @@ function lxc_run($args, &$rc) {
 function getKhControlPanelVersion($branch) {
 	$control_file = "";
 	if ($branch === "~localsrc") {
-		$control_file = file_get_contents(SHARED_HOST_FOLDER . "/khcontrolpanel/src/deb/khcontrolpanel/control");
+		$control_file = file_get_contents(
+			SHARED_HOST_FOLDER . "/khcontrolpanel/src/deb/khcontrolpanel/control",
+		);
 	} else {
 		$control_file = file_get_contents(
 			"https://raw.githubusercontent.com/khcontrolpanel/khcontrolpanel/${branch}/src/deb/khcontrolpanel/control",

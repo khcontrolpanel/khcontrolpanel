@@ -106,7 +106,7 @@ if (!empty($_POST["ok"]) && $read_only !== true) {
 	// Get database manager url
 	if (empty($_SESSION["error_msg"])) {
 		// Local DB: keep the panel host including :8083; remote DB: use the DB host.
-		$http_host = ($_POST["v_host"] != "localhost") ? $_POST["v_host"] : $_SERVER["HTTP_HOST"];
+		$http_host = $_POST["v_host"] != "localhost" ? $_POST["v_host"] : $_SERVER["HTTP_HOST"];
 		if ($_POST["v_type"] == "mysql") {
 			$db_admin = "phpMyAdmin";
 		}

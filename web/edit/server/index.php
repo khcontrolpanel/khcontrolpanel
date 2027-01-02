@@ -333,9 +333,7 @@ if (!empty($_POST["save"])) {
 					if (array_key_exists($php_version->tpl, $post_php)) {
 						if (!$php_version->installed) {
 							exec(
-								KHCP_CMD .
-									"v-add-web-php " .
-									quoteshellarg($php_version->version),
+								KHCP_CMD . "v-add-web-php " . quoteshellarg($php_version->version),
 								$output,
 								$return_var,
 							);
@@ -370,9 +368,7 @@ if (!empty($_POST["save"])) {
 		if (empty($_SESSION["error_msg"])) {
 			if ("php-" . $_POST["v_php_default_version"] != DEFAULT_PHP_VERSION) {
 				exec(
-					KHCP_CMD .
-						"v-change-sys-php " .
-						quoteshellarg($_POST["v_php_default_version"]),
+					KHCP_CMD . "v-change-sys-php " . quoteshellarg($_POST["v_php_default_version"]),
 					$output,
 					$return_var,
 				);
@@ -557,8 +553,7 @@ if (!empty($_POST["save"])) {
 		if (!empty($_POST["v_web_apps"]) && $_SESSION["PLUGIN_WEB_APPS"] != $_POST["v_web_apps"]) {
 			$v_web_apps = $_POST["v_web_apps"] == "true" ? "true" : "false";
 			exec(
-				KHCP_CMD .
-					($v_web_apps == "true" ? "v-add-sys-web-apps" : "v-delete-sys-web-apps"),
+				KHCP_CMD . ($v_web_apps == "true" ? "v-add-sys-web-apps" : "v-delete-sys-web-apps"),
 				$output,
 				$return_var,
 			);
@@ -717,9 +712,7 @@ if (!empty($_POST["save"])) {
 			fwrite($fp, $_POST["v_mysql_password"] . "\n");
 			fclose($fp);
 			exec(
-				KHCP_CMD .
-					"v-change-database-host-password mysql localhost root " .
-					$v_mysql_pass,
+				KHCP_CMD . "v-change-database-host-password mysql localhost root " . $v_mysql_pass,
 				$output,
 				$return_var,
 			);

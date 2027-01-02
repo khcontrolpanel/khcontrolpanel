@@ -53,7 +53,11 @@ class KhControlPanelAuth implements Service, AuthInterface {
 			return $this->getGuest();
 		}
 		$cmd = "/usr/bin/sudo /usr/local/khcontrolpanel/bin/v-list-user";
-		exec($cmd . " " . quoteshellarg($this->khcontrolpanel_user) . " json", $output, $return_var);
+		exec(
+			$cmd . " " . quoteshellarg($this->khcontrolpanel_user) . " json",
+			$output,
+			$return_var,
+		);
 
 		if ($return_var == 0) {
 			$data = json_decode(implode("", $output), true);

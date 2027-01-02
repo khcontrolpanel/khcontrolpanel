@@ -53,9 +53,7 @@ function htmlify_trans($string, $closingTag) {
 
 function get_email_template($file, $language) {
 	if (
-		file_exists(
-			$_SERVER["KHCP"] . "/data/templates/email/" . $language . "/" . $file . ".html",
-		)
+		file_exists($_SERVER["KHCP"] . "/data/templates/email/" . $language . "/" . $file . ".html")
 	) {
 		return file_get_contents(
 			$_SERVER["KHCP"] . "/data/templates/email/" . $language . "/" . $file . ".html",

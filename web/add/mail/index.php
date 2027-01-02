@@ -382,13 +382,7 @@ if (!empty($_POST["ok_acc"]) && $read_only !== true) {
 	// Add fwd_only flag
 	if (!empty($_POST["v_fwd_only"]) && empty($_SESSION["error_msg"])) {
 		exec(
-			KHCP_CMD .
-				"v-add-mail-account-fwd-only " .
-				$user .
-				" " .
-				$v_domain .
-				" " .
-				$v_account,
+			KHCP_CMD . "v-add-mail-account-fwd-only " . $user . " " . $v_domain . " " . $v_account,
 			$output,
 			$return_var,
 		);

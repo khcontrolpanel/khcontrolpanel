@@ -339,11 +339,7 @@ if (!empty($_POST["save"]) && $read_only !== true) {
 		) {
 			$v_package = quoteshellarg($_POST["v_package"]);
 			exec(
-				KHCP_CMD .
-					"v-change-user-package " .
-					quoteshellarg($v_username) .
-					" " .
-					$v_package,
+				KHCP_CMD . "v-change-user-package " . quoteshellarg($v_username) . " " . $v_package,
 				$output,
 				$return_var,
 			);
@@ -359,11 +355,7 @@ if (!empty($_POST["save"]) && $read_only !== true) {
 		) {
 			$v_phpcli = quoteshellarg($_POST["v_phpcli"]);
 			exec(
-				KHCP_CMD .
-					"v-change-user-php-cli " .
-					quoteshellarg($v_username) .
-					" " .
-					$v_phpcli,
+				KHCP_CMD . "v-change-user-php-cli " . quoteshellarg($v_username) . " " . $v_phpcli,
 				$output,
 				$return_var,
 			);
@@ -401,11 +393,7 @@ if (!empty($_POST["save"]) && $read_only !== true) {
 				$v_shell = quoteshellarg($_POST["v_shell"]);
 
 				exec(
-					KHCP_CMD .
-						"v-change-user-shell " .
-						quoteshellarg($v_username) .
-						" " .
-						$v_shell,
+					KHCP_CMD . "v-change-user-shell " . quoteshellarg($v_username) . " " . $v_shell,
 					$output,
 					$return_var,
 				);

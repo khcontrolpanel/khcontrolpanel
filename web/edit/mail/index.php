@@ -68,12 +68,7 @@ if (!empty($_GET["domain"]) && empty($_GET["account"])) {
 	$v_ssl = $data[$v_domain]["SSL"];
 	if (!empty($v_ssl)) {
 		exec(
-			KHCP_CMD .
-				"v-list-mail-domain-ssl " .
-				$user .
-				" " .
-				quoteshellarg($v_domain) .
-				" json",
+			KHCP_CMD . "v-list-mail-domain-ssl " . $user . " " . quoteshellarg($v_domain) . " json",
 			$output,
 			$return_var,
 		);
@@ -250,11 +245,7 @@ if (
 	// Add antispam
 	if ($v_antispam == "no" && !empty($_POST["v_antispam"]) && empty($_SESSION["error_msg"])) {
 		exec(
-			KHCP_CMD .
-				"v-add-mail-domain-antispam " .
-				$v_username .
-				" " .
-				quoteshellarg($v_domain),
+			KHCP_CMD . "v-add-mail-domain-antispam " . $v_username . " " . quoteshellarg($v_domain),
 			$output,
 			$return_var,
 		);
@@ -300,11 +291,7 @@ if (
 	// Delete DKIM
 	if ($v_dkim == "yes" && empty($_POST["v_dkim"]) && empty($_SESSION["error_msg"])) {
 		exec(
-			KHCP_CMD .
-				"v-delete-mail-domain-dkim " .
-				$v_username .
-				" " .
-				quoteshellarg($v_domain),
+			KHCP_CMD . "v-delete-mail-domain-dkim " . $v_username . " " . quoteshellarg($v_domain),
 			$output,
 			$return_var,
 		);
@@ -321,11 +308,7 @@ if (
 		empty($_SESSION["error_msg"])
 	) {
 		exec(
-			KHCP_CMD .
-				"v-delete-mail-domain-dkim " .
-				$v_username .
-				" " .
-				quoteshellarg($v_domain),
+			KHCP_CMD . "v-delete-mail-domain-dkim " . $v_username . " " . quoteshellarg($v_domain),
 			$output,
 			$return_var,
 		);
@@ -621,12 +604,7 @@ if (
 		$restart_mail = "yes";
 
 		exec(
-			KHCP_CMD .
-				"v-list-mail-domain-ssl " .
-				$user .
-				" " .
-				quoteshellarg($v_domain) .
-				" json",
+			KHCP_CMD . "v-list-mail-domain-ssl " . $user . " " . quoteshellarg($v_domain) . " json",
 			$output,
 			$return_var,
 		);
@@ -715,12 +693,7 @@ if (
 		$restart_mail = "yes";
 
 		exec(
-			KHCP_CMD .
-				"v-list-mail-domain-ssl " .
-				$user .
-				" " .
-				quoteshellarg($v_domain) .
-				" json",
+			KHCP_CMD . "v-list-mail-domain-ssl " . $user . " " . quoteshellarg($v_domain) . " json",
 			$output,
 			$return_var,
 		);

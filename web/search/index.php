@@ -25,11 +25,7 @@ $u = quoteshellarg($_GET["u"]);
 if ($_SESSION["userContext"] === "admin" && $_SESSION["look"] == "") {
 	if (!empty($_GET["u"])) {
 		$user = $u;
-		exec(
-			KHCP_CMD . "v-search-user-object " . $user . " " . $q . " json",
-			$output,
-			$return_var,
-		);
+		exec(KHCP_CMD . "v-search-user-object " . $user . " " . $q . " json", $output, $return_var);
 	} else {
 		exec(KHCP_CMD . "v-search-object " . $q . " json", $output, $return_var);
 	}
