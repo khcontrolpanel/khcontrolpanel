@@ -44,9 +44,7 @@ function quoteshellarg(string|int|float $arg): string {
 	}
 
 	if (\str_contains($arg, "\0")) {
-		throw new \UnexpectedValueException(
-			"Shell arguments cannot contain null bytes."
-		);
+		throw new \UnexpectedValueException("Shell arguments cannot contain null bytes.");
 	}
 
 	// Close the quote, add an escaped quote, reopen it: 'foo'\''bar'
